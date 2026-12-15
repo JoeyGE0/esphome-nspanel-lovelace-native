@@ -26,6 +26,13 @@
 #include "page_visitor.h"
 #include "translations.h"
 
+// ESPHome 2026.11 changed API message string fields to ProgmemStringRef.
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026,11,0)
+#define NSPANEL_API_STR(s) esphome::ProgmemStringRef(esphome::StringRef(s))
+#else
+#define NSPANEL_API_STR(s) esphome::StringRef(s)
+#endif
+
 namespace esphome {
 namespace nspanel_lovelace {
 
@@ -2280,7 +2287,7 @@ void NSPanelLovelace::call_ha_service_(
   api::HomeassistantServiceResponse resp;
 #endif
 #if ESPHOME_VERSION_CODE >= VERSION_CODE(2026,1,0)
-  resp.service = esphome::StringRef(service);
+  resp.service = NSPANEL_API_STR(service);
 #elif ESPHOME_VERSION_CODE >= VERSION_CODE(2025,8,0)
   resp.set_service(esphome::StringRef(service));
 #else
@@ -2289,7 +2296,7 @@ void NSPanelLovelace::call_ha_service_(
 
 #if ESPHOME_LOG_LEVEL >= ESPHOME_LOG_LEVEL_DEBUG
   auto it = data.find(to_string(ha_attr_type::entity_id));
-  if (it == data.end())
+  if (it != data.end())
     ESP_LOGD(TAG, "Call HA: %s -> %s", service.c_str(), it->second.c_str());
   else
     ESP_LOGD(TAG, "Call HA: %s", service.c_str());
@@ -2301,7 +2308,7 @@ void NSPanelLovelace::call_ha_service_(
   for (auto &it : data) {
     api::HomeassistantServiceMap kv;
 #if ESPHOME_VERSION_CODE >= VERSION_CODE(2026,1,0)
-    kv.key = esphome::StringRef(it.first);
+    kv.key = NSPANEL_API_STR(it.first);
 #elif ESPHOME_VERSION_CODE >= VERSION_CODE(2025,8,0)
     kv.set_key(esphome::StringRef(it.first));
 #else
@@ -2309,7 +2316,7 @@ void NSPanelLovelace::call_ha_service_(
 #endif
 
 #if ESPHOME_VERSION_CODE >= VERSION_CODE(2026,1,0)
-    kv.value = esphome::StringRef(it.second);
+    kv.value = NSPANEL_API_STR(it.second);
 #else
     kv.value = it.second;
 #endif
@@ -2322,7 +2329,7 @@ void NSPanelLovelace::call_ha_service_(
   for (auto &it : data_template) {
     api::HomeassistantServiceMap kv;
 #if ESPHOME_VERSION_CODE >= VERSION_CODE(2026,1,0)
-    kv.key = esphome::StringRef(it.first);
+    kv.key = NSPANEL_API_STR(it.first);
 #elif ESPHOME_VERSION_CODE >= VERSION_CODE(2025,8,0)
     kv.set_key(esphome::StringRef(it.first));
 #else
@@ -2330,7 +2337,7 @@ void NSPanelLovelace::call_ha_service_(
 #endif
 
 #if ESPHOME_VERSION_CODE >= VERSION_CODE(2026,1,0)
-    kv.value = esphome::StringRef(it.second);
+    kv.value = NSPANEL_API_STR(it.second);
 #else
     kv.value = it.second;
 #endif
