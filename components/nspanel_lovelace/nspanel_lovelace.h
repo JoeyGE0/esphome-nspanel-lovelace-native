@@ -47,18 +47,6 @@
 namespace esphome {
 namespace nspanel_lovelace {
 
-// ESPHome 2026.11 removed the std::string format_hex_pretty() helper.
-inline std::string nsp_hex_pretty(const uint8_t *data, size_t len) {
-  static const char HEX_CHARS[] = "0123456789ABCDEF";
-  std::string out;
-  out.reserve(len * 3);
-  for (size_t i = 0; i < len; i++) {
-    if (i) out += '.';
-    out += HEX_CHARS[data[i] >> 4];
-    out += HEX_CHARS[data[i] & 0x0F];
-  }
-  return out;
-}
 
 PACK(struct NSPanelRestoreState {
   uint8_t display_active_dim_ = 100;

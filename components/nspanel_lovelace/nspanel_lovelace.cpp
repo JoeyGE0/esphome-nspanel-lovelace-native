@@ -375,7 +375,7 @@ void NSPanelLovelace::loop() {
     this->read_byte(&d);
     this->buffer_.push_back(d);
     if (!this->process_data_()) {
-      ESP_LOGW(TAG, "Unparsed data: %s", esphome::format_hex(this->buffer_).c_str());
+      ESP_LOGW(TAG, "Unparsed data: %s", nsp_hex(this->buffer_).c_str());
       this->buffer_.clear();
     }
   }
@@ -1820,7 +1820,7 @@ void NSPanelLovelace::process_button_press_(
       if (step > 100.0f) step = 100.0f;
       auto val = std::stof(value) * step;
       if (val > 100.0f) val = 100.0f;
-      auto pct = esphome::str_snprintf("%.6f", 11, val);
+      auto pct = nsp_str_snprintf("%.6f", 11, val);
       
       this->call_ha_service_(
         entity_type, 
@@ -1959,7 +1959,7 @@ void NSPanelLovelace::process_button_press_(
         {to_string(ha_attr_type::shuffle), shuffle}
       }});
   } else if (button_type == button_type::volumeSlider) {
-    auto volume = esphome::str_snprintf("%.2f", 7, std::stoi(value) * 0.01f);
+    auto volume = nsp_str_snprintf("%.2f", 7, std::stoi(value) * 0.01f);
     this->call_ha_service_(
       entity_type,
       ha_action_type::volume_set,
@@ -2058,7 +2058,7 @@ void NSPanelLovelace::process_button_press_(
   }
   // thermo/climate card
   else if (button_type == button_type::tempUpd) {
-    auto val = esphome::str_snprintf("%.1f", 6, std::stoi(value) * 0.1);
+    auto val = nsp_str_snprintf("%.1f", 6, std::stoi(value) * 0.1);
     this->call_ha_service_(
       entity_type, 
       ha_action_type::set_temperature, 
@@ -2069,9 +2069,9 @@ void NSPanelLovelace::process_button_press_(
   } else if (button_type == button_type::tempUpdHighLow) {
     std::vector<std::string> temp_values;
     split_str('|', value, temp_values);
-    auto temp_high = esphome::str_snprintf(
+    auto temp_high = nsp_str_snprintf(
       "%.1f", 6, std::stoi(temp_values[0]) * 0.1);
-    auto temp_low = esphome::str_snprintf(
+    auto temp_low = nsp_str_snprintf(
       "%.1f", 6, std::stoi(temp_values[1]) * 0.1);
     this->call_ha_service_(
       entity_type, 

@@ -10,12 +10,51 @@
 #include <esp_heap_caps.h>
 #include <math.h>
 #include <stdint.h>
+#include <cstdarg>
+#include <cstdio>
 #include <string>
+#include <vector>
 #include <time.h>
 #include <vector>
 
 namespace esphome {
 namespace nspanel_lovelace {
+
+// ESPHome 2026.11 removed std::string str_snprintf() and format_hex().
+inline std::string nsp_str_snprintf(const char *fmt, size_t len, ...) {
+  std::string str;
+  va_list args;
+  str.resize(len);
+  va_start(args, len);
+  size_t out_length = vsnprintf(&str[0], len + 1, fmt, args);
+  va_end(args);
+  if (out_length < len) str.resize(out_length);
+  return str;
+}
+template<typename C> inline std::string nsp_hex(const C &data) {
+  static const char HEX_CHARS[] = "0123456789abcdef";
+  std::string out;
+  out.reserve(data.size() * 2);
+  for (auto b : data) {
+    out += HEX_CHARS[static_cast<uint8_t>(b) >> 4];
+    out += HEX_CHARS[static_cast<uint8_t>(b) & 0x0F];
+  }
+  return out;
+}
+
+// ESPHome 2026.11 removed the std::string format_hex_pretty() helper.
+inline std::string nsp_hex_pretty(const uint8_t *data, size_t len) {
+  static const char HEX_CHARS[] = "0123456789ABCDEF";
+  std::string out;
+  out.reserve(len * 3);
+  for (size_t i = 0; i < len; i++) {
+    if (i) out += '.';
+    out += HEX_CHARS[data[i] >> 4];
+    out += HEX_CHARS[data[i] & 0x0F];
+  }
+  return out;
+}
+
 
 // see: https://stackoverflow.com/a/13890501/2634818
 inline void replace_first(
