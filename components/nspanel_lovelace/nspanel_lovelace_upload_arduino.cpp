@@ -108,7 +108,7 @@ int NSPanelLovelace::upload_by_chunks_(HTTPClient *http, const std::string &url,
     this->recv_ret_string_(recv_string, 5000, true);
     if (recv_string[0] != 0x05) { // 0x05 == "ok"
       ESP_LOGD(TAG, "recv_string [%s]",
-               format_hex_pretty(reinterpret_cast<const uint8_t *>(recv_string.data()), recv_string.size()).c_str());
+               nsp_hex_pretty(reinterpret_cast<const uint8_t *>(recv_string.data()), recv_string.size()).c_str());
     }
 
     // handle partial upload request
@@ -232,7 +232,7 @@ bool NSPanelLovelace::upload_tft(const std::string &url) {
 
   // The Nextion display will, if it's ready to accept data, send a 0x05 byte.
   ESP_LOGD(TAG, "Upgrade response is [%s]",
-           format_hex_pretty(reinterpret_cast<const uint8_t *>(response.data()), response.size()).c_str());
+           nsp_hex_pretty(reinterpret_cast<const uint8_t *>(response.data()), response.size()).c_str());
 
   if (response.find(0x05) != std::string::npos) {
     ESP_LOGD(TAG, "preparation for tft update done");
